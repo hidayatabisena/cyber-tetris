@@ -77,7 +77,7 @@ function App() {
     dropTime: getDropTime(gameState.level),
   });
 
-  const movePiece = useCallback((dx: number, dy: number, isSoftDrop = false) => {
+  const movePiece = useCallback((dx: number, dy: number, _isSoftDrop = false) => {
     if (!gameState.currentPiece || gameState.gameOver || gameState.paused) return;
 
     const newPosition = {
