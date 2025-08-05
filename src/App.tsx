@@ -18,7 +18,7 @@ import {
 	getRandomPiece,
 	isGameOver,
 } from './gameLogic'
-import { GAME_CONFIG } from './constants'
+import { GAME_CONFIG, POINTS } from './constants'
 import type { GameState } from './types'
 
 function App() {
@@ -77,12 +77,12 @@ function App() {
 		dropTime: getDropTime(gameState.level),
 	})
 
-	const handlePieceMove = useCallback((dx: number, dy: number, isSoftDrop = false) => {
+	const handlePieceMove = useCallback((deltaX: number, deltaY: number, isSoftDrop = false) => {
 		if (!gameState.currentPiece || gameState.gameOver || gameState.paused) return
 
 		const newPosition = {
-			x: gameState.currentPiece.position.x + dx,
-			y: gameState.currentPiece.position.y + dy,
+			x: gameState.currentPiece.position.x + deltaX,
+			y: gameState.currentPiece.position.y + deltaY,
 		}
 
 		if (isValidPosition(gameState.board, gameState.currentPiece, newPosition)) {
@@ -92,6 +92,7 @@ function App() {
 					...prev.currentPiece,
 					position: newPosition,
 				} : null,
+				score: isSoftDrop ? prev.score + POINTS.SOFT_DROP : prev.score,
 			}))
 		}
 	}, [gameState])
@@ -100,16 +101,24 @@ function App() {
 		if (!gameState.currentPiece || gameState.gameOver || gameState.paused) return
 
 		const rotatedPiece = rotatePiece(gameState.currentPiece)
-		const wallKickPosition = tryWallKicks(gameState.board, gameState.currentPiece, rotatedPiece)
-
-		if (wallKickPosition) {
+		
+		if (isValidPosition(gameState.board, rotatedPiece, rotatedPiece.position)) {
 			setGameState(prev => ({
 				...prev,
-				currentPiece: {
-					...rotatedPiece,
-					position: wallKickPosition,
-				},
+				currentPiece: rotatedPiece,
 			}))
+		} else {
+			// Try wall kicks
+			const kickedPosition = tryWallKicks(gameState.board, gameState.currentPiece, rotatedPiece)
+			if (kickedPosition !== null && kickedPosition !== undefined) {
+				setGameState(prev => ({
+					...prev,
+					currentPiece: {
+						...rotatedPiece,
+						position: kickedPosition,
+					},
+				}))
+			}
 		}
 	}, [gameState])
 
@@ -117,20 +126,40 @@ function App() {
 		if (!gameState.currentPiece || gameState.gameOver || gameState.paused) return
 
 		const { newPosition, dropDistance } = hardDrop(gameState.board, gameState.currentPiece)
-		const points = calculateScore(0, gameState.level, false, true, dropDistance)
+		const points = dropDistance * POINTS.HARD_DROP
 
-		setGameState(prev => ({
-			...prev,
-			currentPiece: prev.currentPiece ? {
-				...prev.currentPiece,
-				position: newPosition,
-			} : null,
-			score: prev.score + points,
-		}))
+		// Place piece immediately and handle all game state updates
+		const newBoard = placePiece(gameState.board, {
+			...gameState.currentPiece,
+			position: newPosition,
+		})
+		const { newBoard: clearedBoard, linesCleared } = clearLines(newBoard)
+		const linePoints = calculateScore(linesCleared, gameState.level)
+		const newLines = gameState.lines + linesCleared
+		const newLevel = Math.floor(newLines / GAME_CONFIG.LINES_PER_LEVEL)
 
-		// Trigger immediate placement
-		setTimeout(handlePieceDrop, 50)
-	}, [gameState, handlePieceDrop])
+		const nextPiece = gameState.nextPiece || getRandomPiece()
+		const newNextPiece = getRandomPiece()
+
+		if (isGameOver(clearedBoard, nextPiece)) {
+			setGameState(prev => ({
+				...prev,
+				board: clearedBoard,
+				gameOver: true,
+				score: prev.score + points + linePoints,
+			}))
+		} else {
+			setGameState(prev => ({
+				...prev,
+				board: clearedBoard,
+				currentPiece: nextPiece,
+				nextPiece: newNextPiece,
+				score: prev.score + points + linePoints,
+				level: newLevel,
+				lines: newLines,
+			}))
+		}
+	}, [gameState])
 
 	const handleTogglePause = useCallback(() => {
 		if (gameState.gameOver) return
