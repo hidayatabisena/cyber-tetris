@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cyber Tetris - Neon Block Game</title>
+    <meta name="description" content="A cyberpunk-styled Tetris game with glowing neon effects and smooth gameplay">
+    <style>
+      body {
+        margin: 0;
+        font-family: Monaco, Menlo, 'Ubuntu Mono', monospace;
+        background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+        overflow-x: hidden;
+      }
+      
+      /* Custom scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      
+      ::-webkit-scrollbar-track {
+        background: #1a1a2e;
+      }
+      
+      ::-webkit-scrollbar-thumb {
+        background: linear-gradient(45deg, #00f0ff, #ff00cc);
+        border-radius: 4px;
+      }
+      
+      ::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(45deg, #ff00cc, #39ff14);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

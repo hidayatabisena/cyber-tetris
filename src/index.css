@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Add these keyframe animations at the end of your index.css file */
+@keyframes blob1 {
+  0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+  25% { transform: translate(-30%, -70%) scale(1.1) rotate(90deg); }
+  50% { transform: translate(-70%, -30%) scale(0.9) rotate(180deg); }
+  75% { transform: translate(-40%, -60%) scale(1.05) rotate(270deg); }
+}
+
+@keyframes blob2 {
+  0%, 100% { transform: translate(50%, 50%) scale(1) rotate(0deg); }
+  25% { transform: translate(30%, 70%) scale(0.8) rotate(-90deg); }
+  50% { transform: translate(70%, 30%) scale(1.2) rotate(-180deg); }
+  75% { transform: translate(40%, 60%) scale(0.95) rotate(-270deg); }
+}
+
+@keyframes blob3 {
+  0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+  33% { transform: translate(-30%, -30%) scale(1.15) rotate(120deg); }
+  66% { transform: translate(-70%, -70%) scale(0.85) rotate(240deg); }
+}
+
+@keyframes blob4 {
+  0%, 100% { transform: translate(-50%, 50%) scale(1) rotate(0deg); }
+  20% { transform: translate(-30%, 30%) scale(1.1) rotate(72deg); }
+  40% { transform: translate(-70%, 70%) scale(0.9) rotate(144deg); }
+  60% { transform: translate(-40%, 40%) scale(1.05) rotate(216deg); }
+  80% { transform: translate(-60%, 60%) scale(0.95) rotate(288deg); }
+}
