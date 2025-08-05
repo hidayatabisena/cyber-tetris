@@ -18,7 +18,7 @@ import {
 	getRandomPiece,
 	isGameOver,
 } from './gameLogic'
-import { GAME_CONFIG, POINTS } from './constants'
+import { GAME_CONFIG } from './constants'
 import type { GameState } from './types'
 
 function App() {
@@ -77,7 +77,7 @@ function App() {
 		dropTime: getDropTime(gameState.level),
 	})
 
-	const handlePieceMove = useCallback((deltaX: number, deltaY: number, isSoftDrop = false) => {
+	const handlePieceMove = useCallback((deltaX: number, deltaY: number, _isSoftDrop = false) => {
 		if (!gameState.currentPiece || gameState.gameOver || gameState.paused) return
 
 		const newPosition = {
@@ -92,11 +92,55 @@ function App() {
 					...prev.currentPiece,
 					position: newPosition,
 				} : null,
-				score: isSoftDrop ? prev.score + POINTS.SOFT_DROP : prev.score,
+				// Remove the score increment for soft drop
+				// score: isSoftDrop ? prev.score + POINTS.SOFT_DROP : prev.score,
 			}))
 		}
 	}, [gameState])
 
+	// Keep this first handleHardDrop function (lines 100-139)
+	const handleHardDrop = useCallback(() => {
+		if (!gameState.currentPiece || gameState.gameOver || gameState.paused) return
+	
+		const { newPosition } = hardDrop(gameState.board, gameState.currentPiece)
+		// Remove the points calculation for hard drop
+		// const points = dropDistance * POINTS.HARD_DROP
+	
+		// Place piece immediately and handle all game state updates
+		const newBoard = placePiece(gameState.board, {
+			...gameState.currentPiece,
+			position: newPosition,
+		})
+		const { newBoard: clearedBoard, linesCleared } = clearLines(newBoard)
+		const linePoints = calculateScore(linesCleared, gameState.level)
+		const newLines = gameState.lines + linesCleared
+		const newLevel = Math.floor(newLines / GAME_CONFIG.LINES_PER_LEVEL)
+	
+		const nextPiece = gameState.nextPiece || getRandomPiece()
+		const newNextPiece = getRandomPiece()
+	
+		if (isGameOver(clearedBoard, nextPiece)) {
+			setGameState(prev => ({
+				...prev,
+				board: clearedBoard,
+				gameOver: true,
+				// Remove points from hard drop
+				score: prev.score + linePoints,
+			}))
+		} else {
+			setGameState(prev => ({
+				...prev,
+				board: clearedBoard,
+				currentPiece: nextPiece,
+				nextPiece: newNextPiece,
+				// Remove points from hard drop
+				score: prev.score + linePoints,
+				level: newLevel,
+				lines: newLines,
+			}))
+		}
+	}, [gameState])
+	
 	const handlePieceRotation = useCallback(() => {
 		if (!gameState.currentPiece || gameState.gameOver || gameState.paused) return
 
@@ -122,44 +166,8 @@ function App() {
 		}
 	}, [gameState])
 
-	const handleHardDrop = useCallback(() => {
-		if (!gameState.currentPiece || gameState.gameOver || gameState.paused) return
-
-		const { newPosition, dropDistance } = hardDrop(gameState.board, gameState.currentPiece)
-		const points = dropDistance * POINTS.HARD_DROP
-
-		// Place piece immediately and handle all game state updates
-		const newBoard = placePiece(gameState.board, {
-			...gameState.currentPiece,
-			position: newPosition,
-		})
-		const { newBoard: clearedBoard, linesCleared } = clearLines(newBoard)
-		const linePoints = calculateScore(linesCleared, gameState.level)
-		const newLines = gameState.lines + linesCleared
-		const newLevel = Math.floor(newLines / GAME_CONFIG.LINES_PER_LEVEL)
-
-		const nextPiece = gameState.nextPiece || getRandomPiece()
-		const newNextPiece = getRandomPiece()
-
-		if (isGameOver(clearedBoard, nextPiece)) {
-			setGameState(prev => ({
-				...prev,
-				board: clearedBoard,
-				gameOver: true,
-				score: prev.score + points + linePoints,
-			}))
-		} else {
-			setGameState(prev => ({
-				...prev,
-				board: clearedBoard,
-				currentPiece: nextPiece,
-				nextPiece: newNextPiece,
-				score: prev.score + points + linePoints,
-				level: newLevel,
-				lines: newLines,
-			}))
-		}
-	}, [gameState])
+	// DELETE the second handleHardDrop function (lines 160-195)
+	// const handleHardDrop = useCallback(() => { ... }, [gameState])
 
 	const handleTogglePause = useCallback(() => {
 		if (gameState.gameOver) return
